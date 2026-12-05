@@ -1,16 +1,16 @@
 ---
-name: ship
+name: pr
 description: 'go 완료 후 마무리 — 신원 확인→작업 단위 커밋(컨펌)→push→spec 보관.'
 argument-hint: '[project/slug]'
 disable-model-invocation: true
 ---
 
-# Ship — 커밋 → push → 보관
+# PR — 커밋 → push → 보관
 
 작업 루프 4단계. 커밋 내용은 사용자 컨펌을 받는다. 릴리스(DMG 빌드·배포)는 명시 요청 시에만.
 
 ## 0. 프리플라이트
-- spec이 있으면 status가 `qa-passed`, 또는 `[run]` 포인트가 없는 `implemented`인지 확인. `[run]` 포인트가 미검증인데 ship하려 하면 "QA 미실시 N건"을 경고하고 계속 여부를 묻는다. 루프 밖 호출이면 spec 관련 단계만 생략.
+- spec이 있으면 status가 `qa-passed`, 또는 `[run]` 포인트가 없는 `implemented`인지 확인. `[run]` 포인트가 미검증인데 pr하려 하면 "QA 미실시 N건"을 경고하고 계속 여부를 묻는다. 루프 밖 호출이면 spec 관련 단계만 생략.
 - 신원: `git -C <repo> config user.email`이 워크스페이스 계정 이메일(`settings.local.json` env `MACHINA_EMAIL`, 미설정이면 이 확인 생략)이 아니면 중단하고 보고(로컬 config로 덮지 않는다 — includeIf가 왜 안 먹었는지 원인부터).
 - `git -C <repo> status --short` + `git diff --cached --name-only`로 staged까지 확인. 이 세션이 만들지 않은 변경은 커밋도 원복도 하지 않고 사용자에게 알린다.
 
@@ -37,7 +37,7 @@ disable-model-invocation: true
 - `.specs/<slug>/` → `.specs/_archive/<YYYY-MM-DD>-<slug>/` 이동(날짜는 `date +%F` 실출력). 기능 intent는 같이 이동, 프로젝트 전체 `.specs/intent.md`는 그대로 둔다.
 - `.specs/findings.md`에 이번 작업 중 쌓인 항목이 있으면 한 줄로 상기시킨다.
 
-## 4. 결함 환류 (cron 없음 — ship마다 확인)
+## 4. 결함 환류 (cron 없음 — pr마다 확인)
 - 워크스페이스의 `.specs/defects.md`(루트 = 하네스 자체)와 `*/.specs/defects.md`를 모아 **실패 메커니즘**(태그가 아니라 요약 문장의 원인) 단위로 묶는다. 서로 다른 `<slug>` 3건 이상(발견:review 외의 발견은 2건으로 계산)이면 반영안을 만든다.
   - 프로젝트를 가리지 않고 재발할 함정 → `.claude/agents/coder.md` `## 반복 함정`(하네스 커밋 대상이므로 프로젝트 이름·경로 금지)
   - 한 프로젝트에만 성립 → 그 프로젝트 CLAUDE.md

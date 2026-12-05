@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # QA — 위임 스펙 조립 + 리포트 검증
 
-작업 루프 3단계(ready → go → **qa** → ship, 런타임·UI 확인 포인트가 있을 때만). 메인은 앱을 직접 띄워 조작하지 않고 스펙 조립과 리포트 검증만 맡는다 — 코드를 쓴 쪽이 채점하지 않기 위해서다.
+작업 루프 3단계(ready → go → **qa** → pr, 런타임·UI 확인 포인트가 있을 때만). 메인은 앱을 직접 띄워 조작하지 않고 스펙 조립과 리포트 검증만 맡는다 — 코드를 쓴 쪽이 채점하지 않기 위해서다.
 
 ## QA 자산 — `<project>/.specs/qa/` (git 미추적)
 | 파일 | 내용 | 갱신 |
@@ -18,7 +18,7 @@ disable-model-invocation: true
 
 ## 워크플로우
 
-1. **대상 로드**: spec(`status: implemented` 권장, 아니면 경고만). `## 확인 포인트`에서 `[run]`(실행·화면·외부 앱 상태로만 판정 가능) 항목만 QA 대상. `[static]`(빌드·테스트 exit code)은 go에서 이미 판정됐으므로 넘기지 않는다. `[run]`이 0건이면 "QA 대상 없음 — `/ship`"으로 종료.
+1. **대상 로드**: spec(`status: implemented` 권장, 아니면 경고만). `## 확인 포인트`에서 `[run]`(실행·화면·외부 앱 상태로만 판정 가능) 항목만 QA 대상. `[static]`(빌드·테스트 exit code)은 go에서 이미 판정됐으므로 넘기지 않는다. `[run]`이 0건이면 "QA 대상 없음 — `/pr`"으로 종료.
 2. **레시피 확인**: `recipe.md`가 없으면(첫 QA) 메인이 프로젝트 README·빌드 스크립트·auto-memory 해당 항목에서 초안을 써서 위임 스펙과 함께 보여준다(4단계 허가 질문에서 같이 승인). 추측한 명령은 `미확인`으로 표기.
 3. **위임 스펙 조립** (빠짐없이)
    - spec 경로 · 수정 요약(3줄) · `[run]` 확인 포인트 원문
@@ -36,7 +36,7 @@ disable-model-invocation: true
    - 실행·관찰 방법, 전제조건, BLOCKED 재발 방지 조치 → `recipe.md`
    - 같은 영역 2회째 QA → `scenarios/<영역>.md` 박제 제안
    - qabot 조작 함정(2회 이상 반복) → 하네스 `.claude/agents/qabot.md` (my-machina repo 커밋 대상)
-   - 리뷰를 통과한 코드 결함을 QA가 잡았으면 → `.specs/defects.md`에 go 4단계 형식으로 `발견:qa` 한 줄(ship 4단계 환류의 입력)
+   - 리뷰를 통과한 코드 결함을 QA가 잡았으면 → `.specs/defects.md`에 go 4단계 형식으로 `발견:qa` 한 줄(pr 4단계 환류의 입력)
 
 ## DO NOT
 ❌ 메인이 앱 실행·조작을 직접 수행 ❌ 허가 없이 스폰 ❌ 근거 없는 ✅ 수용 ❌ ❌항목 자동 수정 ❌ 스펙에 없는 실데이터 변경 허용

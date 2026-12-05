@@ -25,7 +25,7 @@ CLAUDE.md에 쓴 규칙은 지켜질 수도 있고 아닐 수도 있다(이전 �
 매 세션 컨텍스트에 들어가는 건 CLAUDE.md와 스킬·에이전트 description뿐 — 합계 약 7KB — 하네스 CI가 예산(`budget.json`)으로 관리한다(이전 팀 하네스는 약 9k 토큰). 무거운 절차는 스킬 본문에 두고 호출할 때만 로드한다. 부작용 있는 스킬은 `disable-model-invocation`으로 description조차 상주시키지 않는다.
 
 ### 5. 노력은 위험만큼
-명확하고 기계적인 작업은 메인 세션이 직접, 파급이 크거나 병렬 가능한 작업만 @coder에 위임한다. 한두 파일짜리 수정에 ready→go→qa→ship 의식을 강요하지 않고, qa는 실행해 봐야 아는 확인 포인트가 있을 때만 돈다.
+명확하고 기계적인 작업은 메인 세션이 직접, 파급이 크거나 병렬 가능한 작업만 @coder에 위임한다. 한두 파일짜리 수정에 ready→go→qa→pr 의식을 강요하지 않고, qa는 실행해 봐야 아는 확인 포인트가 있을 때만 돈다.
 
 ### 6. 멈춤은 허락 요청이 아니라 산출물 경계
 `/ready`의 산출물은 intent.md·spec.md까지다. "좋아요" 같은 승인성 말을 착수 지시로 해석하지 않고, 대안을 요청안 대신 슬쩍 기본안으로 바꾸지 않는다(**기본 진행안 = 요청안**).
@@ -58,7 +58,7 @@ flowchart TB
         R["/ready"]
         G["/go"]
         Q["/qa"]
-        S["/ship"]
+        S["/pr"]
     end
 
     C["@coder<br/>구현 (sonnet)"]
@@ -75,7 +75,7 @@ flowchart TB
     T["도구 실행<br/>Bash · Edit · Write"]
     REPO[("워크스페이스 하위 repo들")]
 
-    U -- "요청 · /ready /go /qa /ship" --> M
+    U -- "요청 · /ready /go /qa /pr" --> M
     CM -. 규칙 .-> M
     DS -. 매칭 .-> M
     M -- "Skill tool" --> SK
@@ -126,7 +126,7 @@ flowchart LR
     I -->|"[run] 포인트 있음"| QA["/qa<br/>허가 → @qabot 실측"]
     QA -->|❌| G
     QA -->|"전부 ✅"| QP[("spec.md<br/>status: qa-passed")]
-    I -->|"[static]만"| SH["/ship<br/>커밋 · push"]
+    I -->|"[static]만"| SH["/pr<br/>커밋 · push"]
     QP --> SH
     SH --> A[(".specs/_archive/")]
 ```
@@ -154,7 +154,7 @@ flowchart LR
 └── .claude/
     ├── settings.json           hook 배선 + 워크스페이스에서 끄는 전역 플러그인
     ├── settings.local.json     (gitignore) 개인 env — MACHINA_EMAIL·MACHINA_GH·GH_CONFIG_DIR
-    ├── skills/{ready,go,qa,ship,doctor}/          개발 루프 + 클론 진단
+    ├── skills/{ready,go,qa,pr,doctor}/          개발 루프 + 클론 진단
     ├── skills/product/                          PM·PD·PE 역할 협업(제품 하나 단위)
     ├── agents/{coder,qabot,harco,secuman}.md
     ├── agents/{pm,pd,researcher}.md             /product 전용(스킬만 호출)
@@ -164,7 +164,7 @@ flowchart LR
 
 <workspace>/<project>/          각자 독립 git repo — 이 repo는 추적하지 않는다
 <workspace>/<project>/.specs/   작업 문서(intent·spec)·findings.md(범위 밖 발견)·defects.md(확정 결함)와 qa/(recipe·scenarios·reports) — 각 repo의 .git/info/exclude로 제외
-<workspace>/<project>/docs/decisions.md   결정 이유 — /ship이 spec에서 승격(repo에 커밋)
+<workspace>/<project>/docs/decisions.md   결정 이유 — /pr이 spec에서 승격(repo에 커밋)
 ```
 
 ### 세션 시작 위치 (중요)
@@ -225,21 +225,21 @@ Claude Code는 `settings.json`(hook·env)을 **세션을 시작한 디렉토리*
 - **시나리오 매칭**: recipe의 매핑 표(경로 패턴 → 시나리오)와 이번 변경 파일을 대조
 - **학습 회수**: 📌 후보를 recipe·시나리오·qabot 함정·defects(QA가 잡은 결함)로 분류해 결과 보고와 같은 턴에 승인 1회로 반영
 
-### `/ship` — 커밋 → push → 보관
-`disable-model-invocation` — `/ship`으로만 실행.
+### `/pr` — 커밋 → push → 보관
+`disable-model-invocation` — `/pr`으로만 실행.
 
 - **프리플라이트**: 커밋 신원이 개인 계정인지, staged 목록에 남의 변경이 섞이지 않았는지, `[run]` 포인트가 QA 없이 남지 않았는지
 - **결정 승격**: 커밋 전에 spec을 다시 읽고 코드로 알 수 없는 것만 프로젝트로 올린다 — 함정·검증법 → 프로젝트 CLAUDE.md, 결정 이유 → `docs/decisions.md` (남의 repo는 auto-memory, 하네스 자체는 README)
 - **커밋**: 그 repo의 메시지 스타일을 따르고 사용자 컨펌 후 커밋
 - **push**: origin이 내 계정 소유일 때만 `git push origin HEAD` (남의 repo는 git-guard가 deny, 기여는 사용자 결정)
 - **보관**: spec `status: shipped` → `.specs/_archive/<날짜>-<slug>/`
-- **결함 환류**: 워크스페이스 `defects.md`에서 같은 실패 메커니즘이 서로 다른 작업 3건 이상이면 `coder.md` "반복 함정"(범용) 또는 프로젝트 CLAUDE.md(고유)에 반영 제안 — 8줄 상한, 8주 재발 0이면 퇴출. cron 없이 ship마다 확인
+- **결함 환류**: 워크스페이스 `defects.md`에서 같은 실패 메커니즘이 서로 다른 작업 3건 이상이면 `coder.md` "반복 함정"(범용) 또는 프로젝트 CLAUDE.md(고유)에 반영 제안 — 8줄 상한, 8주 재발 0이면 퇴출. cron 없이 pr마다 확인
 
 ### `/product` — 제품 하나를 PM·PD·PE 역할로
 `disable-model-invocation` — `/product`로만 실행. 작은 수정·단건 기능은 `/ready` → `/go`.
 
 - **역할**: PO = 사용자(결정) · PM = `@pm`(intent) · PD = `@pd`(design.md + 실제로 열리는 화면 — 로컬 HTML 목업·프로토타입·제품별 디자인 토큰, 화면 없는 제품은 사용 흐름·입출력 설계) · PE = 메인(기존 ready·go·qa 절차, `@coder`) · 판정자 = 매번 새 읽기 전용 Explore(`verify-pm.md`·`verify-pd.md`)
-- **흐름**: A 기획(PM 작성 → PE 실현성·PD 사용자 관점 검토) → **게이트①** → B 설계(PD 작성 → PM 판정·PE 실현성) → PE spec(ready 절차) → PD 판정 → **게이트②**(설계+spec, 구현·QA 실행 허가 포함) → C 구현·QA(go·qa 절차) → PD·PM 결과 판정 → **게이트③ 수락** → `/ship`
+- **흐름**: A 기획(PM 작성 → PE 실현성·PD 사용자 관점 검토) → **게이트①** → B 설계(PD 작성 → PM 판정·PE 실현성) → PE spec(ready 절차) → PD 판정 → **게이트②**(설계+spec, 구현·QA 실행 허가 포함) → C 구현·QA(go·qa 절차) → PD·PM 결과 판정 → **게이트③ 수락** → `/pr`
 - **디자인 도구**: 기본은 로컬 HTML(`design/screens/S<n>-*.html`·`prototype/`·`tokens.css`)을 `render.sh`(헤드리스 Chrome/Edge, 네트워크 차단·20초 제한·이전 PNG 삭제 후 렌더)로 PNG 렌더링해 PM·판정자가 **화면을 보고** 대조한다. 개인 Claude 계정에서 `MACHINA_PD_ARTIFACT=1`이면 Artifact Design 캔버스·댓글도 쓴다. Figma는 PO가 링크를 주면 조율자가 읽어 `design/ref/`에 넣는다(쓰기 없음, 유료 시트 없이). 렌더 뒤 `a11y-check.mjs`(의존성 0 — Node 내장 WebSocket으로 Chrome 제어)가 글자 대비(WCAG AA)·터치 영역(44px)·폭 320/390/768/1280 가로 넘침을 `render/a11y.json`으로 남긴다. 추가 비용 0, 회사 디자인 시스템은 쓰지 않는다
 - **조사**: A단계에서 조율자가 `@researcher`를 주제별 병렬로 띄워 PM에게 출처째 넘긴다
 - **웹 접근**: `WebSearch`는 허용 목록, `WebFetch`는 승인제 — 외부 페이지에 심긴 지시(프롬프트 인젝션)가 로컬 개인값을 fetch URL로 내보내는 경로를 사람이 한 번 보게 한다
@@ -404,7 +404,7 @@ git fetch origin && git checkout -t origin/main
 git -C <workspace>/<project> config user.email   # MACHINA_EMAIL과 같아야 함
 GH_CONFIG_DIR=<GH_CONFIG_DIR 경로> gh auth status   # MACHINA_GH 계정
 ```
-워크스페이스 루트에서 Claude 세션을 열고 `/doctor`로 클론 상태를 진단한다(터미널에선 `bash .claude/skills/doctor/doctor.sh`). ❌ 항목은 함께 출력되는 해결 명령대로 고친다. `/ready`가 스킬 목록에 보이고, `/go`·`/qa`·`/ship`은 슬래시로만 실행된다.
+워크스페이스 루트에서 Claude 세션을 열고 `/doctor`로 클론 상태를 진단한다(터미널에선 `bash .claude/skills/doctor/doctor.sh`). ❌ 항목은 함께 출력되는 해결 명령대로 고친다. `/ready`가 스킬 목록에 보이고, `/go`·`/qa`·`/pr`은 슬래시로만 실행된다.
 웹 제품 QA(qabot 브라우저)를 쓰려면 이 워크스페이스에서 처음 세션을 열 때 프로젝트 MCP 서버 `playwright`(`.mcp.json`) 사용을 승인한다(1회). 첫 실행 때 `npx`가 고정 버전 패키지(`@playwright/mcp@0.0.83` — 하위 의존성 playwright는 알파 빌드로 고정돼 있음)를 내려받는다.
 
 ---
@@ -425,7 +425,7 @@ GH_CONFIG_DIR=<GH_CONFIG_DIR 경로> gh auth status   # MACHINA_GH 계정
 | "결정은 누구의 것인가", grounds-gate, `N/A — 이유` 기록 | dryforge |
 | exit code 증거 판정, "평가 못 한 체크는 실패" | dryforge |
 | 위험도(risk) 기반 직접/위임 분기, `disable-model-invocation` | dryforge |
-| ship의 결정 승격(spec → 프로젝트 CLAUDE.md·`docs/decisions.md`), ready의 독립 추측·누락 탐지(`guess-hunt.md`), 요구사항↔작업↔확인 포인트 추적, "리뷰는 보험" | dryforge |
+| pr의 결정 승격(spec → 프로젝트 CLAUDE.md·`docs/decisions.md`), ready의 독립 추측·누락 탐지(`guess-hunt.md`), 요구사항↔작업↔확인 포인트 추적, "리뷰는 보험" | dryforge |
 | hook 과거 명령 재생(`--replay`, 기준 대비 신규 차단 0), 결함 기록(`.specs/defects.md`) → 반복 함정 환류, QA 경로→시나리오 매핑, 글로만 적힌 제약을 hook으로(qabot 쓰기 경로) | 이전 팀 하네스 (cron·팀 채널 없이 축소) |
 | `/product` PM·PD·PE 역할 협업 — 역할별 산출물 소유·교차 판정·재작업 상한·PO 게이트 3회 | 신규 (dryforge의 결정 소유권을 역할 단위로 확장) |
 
@@ -466,7 +466,7 @@ GH_CONFIG_DIR=<GH_CONFIG_DIR 경로> gh auth status   # MACHINA_GH 계정
 - **hook 재생은 로컬 전용·옵트인**: transcript는 이 머신에만 있고 개인 명령이 담겨 fixture로 커밋할 수 없다. 신규 차단(allow→deny)만 실패로 두고 완화는 경고 — 의도된 오탐 수정까지 막지 않기 위해. 재생은 세션마다 임시 HOME이라 세션 간 바인딩(ask)은 재현하지 않는다.
 - **결함 기록은 프로젝트별 `.specs/defects.md`(미추적)**: 공유 번들에 개인 프로젝트 내용이 들어가지 않게. 환류 결과만 범용 문장으로 `coder.md`에 올린다.
 - **독립 추측 탐지는 에이전트 정의가 아니라 프롬프트 파일 + Explore**: description 상시 비용 0, 읽기 전용은 도구 구성으로 강제.
-- **결정 승격은 커밋 전(ship 0.5)**: 승격 diff가 같은 커밋 컨펌에 들어가야 해서. 기각: auto-memory 단독(다른 머신·에이전트에서 소실), 프로젝트 CLAUDE.md 단독(결정 이유까지 상시 비용).
+- **결정 승격은 커밋 전(pr 0.5)**: 승격 diff가 같은 커밋 컨펌에 들어가야 해서. 기각: auto-memory 단독(다른 머신·에이전트에서 소실), 프로젝트 CLAUDE.md 단독(결정 이유까지 상시 비용).
 
 ---
 

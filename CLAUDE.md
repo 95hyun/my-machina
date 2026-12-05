@@ -13,7 +13,7 @@
 - 유지보수 주석: 비직관적 결정·외부 제약에만 한 줄 한국어 주석.
 
 ## 작업 루프
-- 비자명한 작업(결정 갈림길·여러 파일·되돌리기 비싼 변경)은 `/ready → /go → (/qa) → /ship` — `/qa`는 실행·화면으로만 판정 가능한 `[run]` 확인 포인트가 있을 때 @qabot이 독립 실측. 산출물 = `<project>/.specs/<slug>/spec.md`(git 미추적). "무엇을 만들지"가 안 굳은 작업(새 프로젝트·제품 재량 큰 기능)은 `intent.md`(draft→confirmed)가 먼저이고, confirmed 전에는 구현하지 않는다. 한두 파일짜리 명확한 수정은 루프 없이 바로 한다.
+- 비자명한 작업(결정 갈림길·여러 파일·되돌리기 비싼 변경)은 `/ready → /go → (/qa) → /pr` — `/qa`는 실행·화면으로만 판정 가능한 `[run]` 확인 포인트가 있을 때 @qabot이 독립 실측. 산출물 = `<project>/.specs/<slug>/spec.md`(git 미추적). "무엇을 만들지"가 안 굳은 작업(새 프로젝트·제품 재량 큰 기능)은 `intent.md`(draft→confirmed)가 먼저이고, confirmed 전에는 구현하지 않는다. 한두 파일짜리 명확한 수정은 루프 없이 바로 한다.
 - **메인 세션 = 결정·검증**. 구현은 위험도로 가른다: MECHANICAL(패턴 반복·명확한 수정)은 직접, RISKY(파급 큼·상태/동시성·외부 계약) 또는 독립 병렬 작업은 `@coder`.
 - 서브에이전트 스폰 시 모델을 명시한다 — 정의에 모델이 없는 타입(Explore·general-purpose·Plan)은 미지정 시 세션 모델을 상속한다. 탐색·패턴 작업은 `model: "sonnet"`.
 - 위임 규율: 스펙에 `파일:라인` 좌표, 질문 왕복 최대 1회(2회째면 직접 착수), 추가 지시는 SendMessage(재스폰 금지), 미도착 결과 예측 금지, diff·검증은 메인이 직접 확인.
@@ -29,9 +29,9 @@
 - 프로젝트별 스택·검증 명령(= `/go` 완료 증거)은 `CLAUDE.local.md`의 프로젝트 맵이 정본이다.
 
 ## 기억의 역할 분담
-- auto-memory = 세션을 넘는 사실·선호. 이 파일 = 행동 규칙. 프로젝트 `CLAUDE.md` = 코드로 알 수 없는 검증법·함정만, `docs/decisions.md` = 결정 이유(ship이 승격). spec = 작업 1건 인수인계.
+- auto-memory = 세션을 넘는 사실·선호. 이 파일 = 행동 규칙. 프로젝트 `CLAUDE.md` = 코드로 알 수 없는 검증법·함정만, `docs/decisions.md` = 결정 이유(pr이 승격). spec = 작업 1건 인수인계.
 
 ## 하네스 변경 규칙
 - 무언가 추가하기 전 상시 비용을 따진다: 이 파일 전량·스킬/에이전트 description은 매 세션, 스킬 본문은 호출 시, hook은 0토큰. 진짜 사고 위험만 hook으로 강제하고 나머지는 스킬로.
 - 하네스 변경은 `python3 .claude/ci/harness_ci.py` 통과가 전제다(push마다 GitHub Actions에서도 돈다). hook 판정을 바꾸면 테스트 케이스도 같이 추가하고, 예산(`.claude/ci/budget.json`) 상향은 사유를 남긴다.
-- 스킬·에이전트 트리거의 정본은 frontmatter description — 이 파일에 키워드 표를 두지 않는다. 부작용 있는 스킬(go·qa·ship)은 `disable-model-invocation: true`.
+- 스킬·에이전트 트리거의 정본은 frontmatter description — 이 파일에 키워드 표를 두지 않는다. 부작용 있는 스킬(go·qa·pr)은 `disable-model-invocation: true`.

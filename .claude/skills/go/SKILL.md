@@ -42,11 +42,11 @@ disable-model-invocation: true
 - diff가 30줄을 넘거나 로직 분기·상태·동시성·외부 계약이 바뀌었으면 내장 `code-review` 스킬을 Skill tool로 로드한다. 작성자(메인/coder)의 자기 평가는 리뷰를 대신하지 못한다.
 - 규모와 무관하게 추가: 하네스 파일(CLAUDE.md·`.claude/`) 변경 → `@harco` / 셸 호출·권한 승인·IPC(소켓·포트)·민감 데이터(transcript·토큰)·배포 스크립트를 건드림 → 내장 `security-review`(diff 단위), 새 진입점이 생겼으면 `@secuman`(위협 모델 감사).
 - intent가 있으면 결과물을 Proposed outcome(빠진 항목)·Non-goals(넘어간 범위)와 대조한다 — 어긋나면 리뷰 지적과 같이 취급.
-- 확정된 지적은 반영 후 3단계 재실행. 반영한 CRITICAL·WARNING은 `<project>/.specs/defects.md`에 1줄 append(오탐으로 폐기한 건 제외): `YYYY-MM-DD | <slug> | 심각도 | 실패 메커니즘 | 파일 | 요약 (발견:review)` — ship 4단계 환류의 입력.
+- 확정된 지적은 반영 후 3단계 재실행. 반영한 CRITICAL·WARNING은 `<project>/.specs/defects.md`에 1줄 append(오탐으로 폐기한 건 제외): `YYYY-MM-DD | <slug> | 심각도 | 실패 메커니즘 | 파일 | 요약 (발견:review)` — pr 4단계 환류의 입력.
 
 ## 5. 종료 보고
 - spec `status: implemented`, `## 결과`에 검증 명령→exit code·미검증 항목을 기록.
-- 보고: 변경 파일(`파일:라인`) · 검증 결과 원문 요약 · 미검증 항목 · 리뷰 결과 · 다음 단계 1줄(`[run]` 포인트가 있으면 "`/qa`로 실측", 없으면 "확인 후 `/ship`").
+- 보고: 변경 파일(`파일:라인`) · 검증 결과 원문 요약 · 미검증 항목 · 리뷰 결과 · 다음 단계 1줄(`[run]` 포인트가 있으면 "`/qa`로 실측", 없으면 "확인 후 `/pr`").
 
 ## DO NOT
-❌ 커밋·push(ship 담당) ❌ `git add -A` ❌ spec에 없는 개선·리팩터링 ❌ 실패·미검증을 숨긴 완료 보고
+❌ 커밋·push(pr 담당) ❌ `git add -A` ❌ spec에 없는 개선·리팩터링 ❌ 실패·미검증을 숨긴 완료 보고

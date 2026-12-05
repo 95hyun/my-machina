@@ -6,7 +6,7 @@ argument-hint: '[project] <요청 요약>'
 
 # Ready — 검토 후 spec 박제, 착수 전 정지
 
-작업 루프 1단계(ready → go → qa → ship). 산출물은 `<project>/.specs/<slug>/spec.md`(+ 프로젝트급이면 `intent.md`)이며 go·ship이 읽는다. 양식은 같은 폴더의 `spec-template.md`·`intent-template.md`.
+작업 루프 1단계(ready → go → qa → pr). 산출물은 `<project>/.specs/<slug>/spec.md`(+ 프로젝트급이면 `intent.md`)이며 go·pr이 읽는다. 양식은 같은 폴더의 `spec-template.md`·`intent-template.md`.
 
 ## 워크플로우
 
